@@ -7,19 +7,13 @@ from product.serializers import ProductSerializer
 
 class TestProductSerializer(TestCase):
     def setUp(self):
+        self.category = CategoryFactory(title="Eletrônicos", slug="eletronicos")
         self.valid_data = {
             "title": "Teclado",
             "description": "Teclado mecânico",
             "price": 150,
             "active": True,
-            "category": [
-                {
-                    "title": "Eletrônicos",
-                    "slug": "eletronicos",
-                    "description": "Produtos eletrônicos",
-                    "active": True,
-                }
-            ],
+            "categories_id": [self.category.id],
         }
 
     def test_product_serializer_accepts_valid_data(self):
@@ -44,7 +38,7 @@ class TestProductSerializer(TestCase):
 
         self.assertEqual(
             set(serializer.data.keys()),
-            {"title", "description", "price", "active", "category"},
+            {"id", "title", "description", "price", "active", "category"},
         )
         self.assertEqual(serializer.data["title"], product.title)
         self.assertEqual(serializer.data["price"], product.price)
@@ -60,10 +54,10 @@ class TestProductSerializer(TestCase):
         self.assertIn("title", serializer.errors)
 
         data_without_category = self.valid_data.copy()
-        data_without_category["category"] = []
+        data_without_category["categories_id"] = []
         serializer_cat = ProductSerializer(data=data_without_category)
         self.assertFalse(serializer_cat.is_valid())
-        self.assertIn("category", serializer_cat.errors)
+        self.assertIn("categories_id", serializer_cat.errors)
 
     def test_product_serializer_rejects_negative_price(self):
         invalid_data = self.valid_data.copy()

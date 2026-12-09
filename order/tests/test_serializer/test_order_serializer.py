@@ -9,24 +9,10 @@ from product.factories import ProductFactory
 class TestOrderSerializer(TestCase):
     def setUp(self):
         self.user = UserFactory()
+        self.product = ProductFactory(title="Teclado", price=150)
         self.valid_data = {
             "user": self.user.id,
-            "product": [
-                {
-                    "title": "Teclado",
-                    "description": "Teclado mecânico",
-                    "price": 150,
-                    "active": True,
-                    "category": [
-                        {
-                            "title": "Eletrônicos",
-                            "slug": "eletronicos",
-                            "description": "Produtos eletrônicos",
-                            "active": True,
-                        }
-                    ],
-                }
-            ],
+            "products_id": [self.product.id],
         }
 
     def test_order_serializer_accepts_valid_data(self):
@@ -62,10 +48,10 @@ class TestOrderSerializer(TestCase):
         self.assertIn("user", serializer_user.errors)
 
         data_empty_products = self.valid_data.copy()
-        data_empty_products["product"] = []
+        data_empty_products["products_id"] = []
         serializer_prod = OrderSerializer(data=data_empty_products)
         self.assertFalse(serializer_prod.is_valid())
-        self.assertIn("product", serializer_prod.errors)
+        self.assertIn("products_id", serializer_prod.errors)
 
     def test_order_serializer_rejects_nonexistent_user(self):
         invalid_data = self.valid_data.copy()

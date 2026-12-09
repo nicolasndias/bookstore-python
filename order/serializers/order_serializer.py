@@ -1,12 +1,15 @@
 from rest_framework import serializers
 
 from order.models import Order
-from product.models import Category, Product
+from product.models import Product
 from product.serializers.product_serializer import ProductSerializer
 
 
 class OrderSerializer(serializers.ModelSerializer):
-    product = ProductSerializer(required=True, many=True)
+    product = ProductSerializer(read_only=True, many=True)
+    products_id = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.all(), write_only=True, many=True
+    )
     total = serializers.SerializerMethodField()
 
     def get_total(self, instance):
@@ -14,28 +17,20 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ['product', 'total', 'user']
+        fields = ["product", "total", "products_id", "user"]
+        extra_kwargs = {"product": {"required": False}}
 
-    def validate_product(self, value):
+    def validate_products_id(self, value):
         if not value:
             raise serializers.ValidationError("At least one product is required.")
         return value
 
     def create(self, validated_data):
-        products_data = validated_data.pop('product')
-        order = Order.objects.create(**validated_data)
+        product_data = validated_data.pop("products_id")
+        user_data = validated_data.pop("user")
 
-        for product_data in products_data:
-            categories_data = product_data.pop('category')
-            product = Product.objects.create(**product_data)
-
-            for category_data in categories_data:
-                category, _ = Category.objects.get_or_create(
-                    slug=category_data['slug'],
-                    defaults=category_data,
-                )
-                product.category.add(category)
-
+        order = Order.objects.create(user=user_data)
+        for product in product_data:
             order.product.add(product)
 
         return order

@@ -48,13 +48,12 @@ class TestCategorySerializer(TestCase):
         self.assertFalse(serializer.is_valid())
         self.assertIn("title", serializer.errors)
 
-    def test_category_serializer_requires_slug(self):
+    def test_category_serializer_allows_omitting_slug(self):
         data = self.valid_data.copy()
         data.pop("slug")
 
         serializer = CategorySerializer(data=data)
-        self.assertFalse(serializer.is_valid())
-        self.assertIn("slug", serializer.errors)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
 
     def test_category_serializer_rejects_invalid_and_duplicate_slug(self):
         invalid_data = self.valid_data.copy()
